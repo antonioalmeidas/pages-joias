@@ -1,0 +1,419 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Folheados • Coleção Novidades</title>
+<meta name="description" content="77 novas peças em folheados a Ouro 18k, Prata 925 e Aço Inoxidável. Veja na modelo e só a peça e consulte valores pelo WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Folheados • Coleção Novidades">
+<meta property="og:description" content="77 novas peças em alta definição com foto na modelo e detalhe só da peça. Envie o código REF. no WhatsApp para consultar valores!">
+<meta property="og:image" content="img/og-capa.jpg">
+<meta name="theme-color" content="#231F20">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231F20'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' fill='%23E4C383' font-size='34' font-family='Georgia,serif'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --ink: #231F20;
+    --muted: #6E655E;
+    --gold: #A88342;
+    --border: #E7DEC9;
+  }
+  html, body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  .serif { font-family: 'Palatino Linotype', 'Georgia', 'Garamond', serif; }
+
+  header {
+    background: linear-gradient(135deg, #231F20 0%, #3A322D 100%);
+    color: #FAF7F2; padding: 26px 16px 22px 16px; text-align: center;
+    border-bottom: 3px solid var(--gold);
+  }
+  header .sub { color: #E4C383; letter-spacing: 4px; font-size: 11px; text-transform: uppercase; font-weight: 700; }
+  header h1 { font-size: 36px; letter-spacing: 4px; text-transform: uppercase; margin: 6px 0; font-weight: 400; }
+  header p { font-size: 13.5px; color: #DFD6C8; max-width: 600px; margin: 0 auto; line-height: 1.45; }
+
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 247, 242, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .controls {
+    max-width: 1180px; margin: 0 auto; width: 100%; min-width: 0;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none; width: 100%; min-width: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    background: #FFF; border: 1px solid var(--border); color: var(--ink);
+    padding: 7px 13px; border-radius: 24px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--ink); color: #F3D9A4; border-color: var(--ink); }
+
+  .right-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; justify-content: flex-end; }
+  .view-switch {
+    display: inline-flex; background: #FFF; border: 1px solid var(--border); border-radius: 24px; padding: 3px; gap: 2px;
+  }
+  .vs-btn {
+    border: none; background: transparent; padding: 6px 11px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .vs-btn.active { background: var(--gold); color: #FFF; }
+  .search {
+    padding: 8px 14px; border-radius: 24px; border: 1px solid var(--border);
+    min-width: 210px; font-size: 13.5px; background: #FFF; outline: none;
+  }
+  .search:focus { border-color: var(--gold); }
+
+  .hint-bar {
+    max-width: 1180px; margin: 12px auto 6px auto; padding: 0 14px;
+    font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+
+  .grid {
+    max-width: 1180px; margin: 8px auto 48px auto; padding: 0 14px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px;
+  }
+  .card {
+    background: #FFF; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 3px 10px rgba(35,31,32,0.05);
+  }
+  .img-box {
+    position: relative; aspect-ratio: 3/4; background: #FFF; border-bottom: 1px solid #F0EAE0;
+    cursor: pointer; overflow: hidden; user-select: none;
+  }
+  .img-box.split { display: flex; gap: 2px; background: #EFE8DC; aspect-ratio: 4/3; }
+  .img-box img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+  .img-box.studio-mode img { object-fit: contain; padding: 8px; background: #FFF; }
+  .img-box.split .half { flex: 1; min-width: 0; position: relative; background: #FFF; }
+  .img-box.split .half.studio img { object-fit: contain; padding: 4px; }
+
+  .badge {
+    position: absolute; top: 9px; left: 9px; z-index: 3;
+    background: rgba(35,31,32,0.92); color: #F3D9A4;
+    font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 6px;
+  }
+  .zoom-btn {
+    position: absolute; top: 9px; right: 9px; z-index: 3;
+    background: rgba(255,255,255,0.94); color: var(--ink); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 16px; cursor: pointer;
+  }
+  .zoom-btn:hover { background: var(--ink); color: #F3D9A4; }
+  .toggle-pill {
+    position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); z-index: 3;
+    background: rgba(35,31,32,0.88); color: #FAF7F2; border: 1px solid rgba(228,195,131,0.6);
+    font-size: 11px; font-weight: 600; padding: 5px 11px; border-radius: 20px;
+    white-space: nowrap; cursor: pointer; backdrop-filter: blur(4px);
+  }
+  .toggle-pill:hover { background: var(--gold); color: #FFF; border-color: var(--gold); }
+
+  .body { padding: 11px 13px 13px 13px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .title { font-size: 14.5px; font-weight: 700; line-height: 1.24; }
+  .mat { font-size: 11.5px; color: var(--gold); font-weight: 600; margin-top: 4px; }
+  .actions { display: flex; gap: 6px; margin-top: 10px; }
+  .btn {
+    flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #2E6F40;
+    background: #F4FAF5; color: #2E6F40; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .btn:hover { background: #2E6F40; color: #FFF; }
+  .btn-alt {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #FAF7F2; color: var(--ink); font-weight: 600; font-size: 11.5px; cursor: pointer;
+  }
+  .btn-alt:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* LIGHTBOX MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20,17,15,0.84); z-index: 999;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #FFF; border-radius: 16px; max-width: 760px; width: 100%; max-height: 92vh;
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; background: var(--bg); gap: 10px;
+  }
+  .modal-close {
+    flex-shrink: 0; border: none; background: var(--ink); color: #FAF7F2; width: 32px; height: 32px;
+    border-radius: 50%; font-size: 16px; cursor: pointer; font-weight: 700;
+  }
+  .modal-tabs {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 9px 12px;
+    background: #FFF; border-bottom: 1px solid #F0EAE0;
+  }
+  .m-tab {
+    padding: 6px 13px; border-radius: 20px; border: 1px solid var(--border);
+    background: #FAF7F2; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink);
+  }
+  .m-tab.active { background: var(--ink); color: #F3D9A4; border-color: var(--ink); }
+  .modal-media {
+    flex: 1; min-height: 260px; max-height: 56vh; background: #FFF;
+    display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; overflow: hidden;
+  }
+  .modal-media img { max-height: 52vh; max-width: 100%; object-fit: contain; border-radius: 8px; }
+  .modal-media.pair img { max-width: 49%; }
+  .modal-foot {
+    padding: 12px 16px; background: var(--bg); border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #F3D9A4; padding: 10px 18px; border-radius: 24px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all 0.22s; z-index: 1200; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    text-align: center; max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer {
+    text-align: center; padding: 26px 16px 36px 16px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12.5px; background: #F5EFE4;
+  }
+  footer strong { color: var(--ink); }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 28px; }
+    .controls { gap: 8px; }
+    .right-tools { flex-direction: column; align-items: stretch; width: 100%; gap: 7px; }
+    .view-switch { width: 100%; display: flex; }
+    .vs-btn { flex: 1; text-align: center; font-size: 11.5px; padding: 6px 6px; }
+    .search { width: 100%; min-width: 0; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 10px; }
+    .body { padding: 9px 10px 10px 10px; }
+    .title { font-size: 12.5px; }
+    .mat { font-size: 10.5px; }
+    .badge { font-size: 10px; padding: 3px 7px; top: 7px; left: 7px; }
+    .zoom-btn { font-size: 10px; padding: 3px 7px; top: 7px; right: 7px; }
+    .toggle-pill { font-size: 10px; padding: 4px 9px; bottom: 7px; }
+    .actions { flex-direction: column; gap: 5px; }
+    .btn, .btn-alt { font-size: 11px; padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="sub">Coleção Novidades • 2026</div>
+  <h1 class="serif">Folheados</h1>
+  <p>77 novas peças selecionadas. Toque na foto para alternar entre <strong>Na modelo</strong> e <strong>Só a peça</strong>, ou amplie para conferir os detalhes.</p>
+</header>
+
+<div class="sticky-bar">
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+    <div class="right-tools">
+      <div class="view-switch" title="Modo de visualização">
+        <button class="vs-btn active" onclick="setGlobalMode('model', this)">Na modelo</button>
+        <button class="vs-btn" onclick="setGlobalMode('studio', this)">Só a peça</button>
+        <button class="vs-btn" onclick="setGlobalMode('split', this)">Lado a lado</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Buscar peça ou REF.">
+    </div>
+  </div>
+</div>
+
+<div class="hint-bar">
+  <span>💡 Toque na foto de qualquer peça para alternar entre <strong>Na modelo</strong> e <strong>Só a peça</strong>.</span>
+  <span id="countInfo"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <strong>Folheados • Catálogo Digital</strong><br>
+  Para consultar valores e disponibilidade, envie o código <strong>REF.</strong> da peça pelo WhatsApp.
+</footer>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span id="mRef" style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:1px;"></span>
+        <div id="mTitle" style="font-size:17px;font-weight:700;color:var(--ink);"></div>
+        <div id="mMat" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-tabs" id="mTabs"></div>
+    <div class="modal-media" id="mMedia"></div>
+    <div class="modal-foot">
+      <span style="font-size:12.5px;color:var(--muted);">Consulte valores informando <strong id="mRefFoot"></strong> no WhatsApp.</span>
+      <button class="btn" style="flex:0 0 auto;padding:9px 16px;" id="mCopyBtn">Consultar no WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Opcional: preencha com DDI+DDD+numero (ex: "5511999999999") para abrir o WhatsApp direto ao clicar no botao
+const WHATSAPP_NUMBER = "";
+
+const ITEMS = [{"ref":"REF. 01","name":"Anel Dois Dedos Fio Ondulado","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-01-modelo.jpg","studio":"img/ref-01-peca.jpg"},{"ref":"REF. 02","name":"Anel Cravejado com Gota Cristal","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-02-modelo.jpg","studio":"img/ref-02-peca.jpg"},{"ref":"REF. 03","name":"Anel Design Ondulado","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-03-modelo.jpg","studio":"img/ref-03-peca.jpg"},{"ref":"REF. 04","name":"Anel Duo Gota","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-04-modelo.jpg","studio":"img/ref-04-peca.jpg"},{"ref":"REF. 05","name":"Anel Inspiração VG","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-05-modelo.jpg","studio":"img/ref-05-peca.jpg"},{"ref":"REF. 06","name":"Anel Orgânico Martelado","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-06-modelo.jpg","studio":"img/ref-06-peca.jpg"},{"ref":"REF. 07","name":"Anel Orgânico Vazado","mat":"Folheado a Ouro 18k e Prata","cat":"Anéis","model":"img/ref-07-modelo.jpg","studio":"img/ref-07-peca.jpg"},{"ref":"REF. 08","name":"Choker Aro Design Ondulado","mat":"Folheado a Ouro 18k e Prata","cat":"Colares \u0026 Chokers","model":"img/ref-08-modelo.jpg","studio":"img/ref-08-peca.jpg"},{"ref":"REF. 09","name":"Choker Aro Flor Detalhada com Cristal","mat":"Folheado a Ouro 18k e Prata","cat":"Colares \u0026 Chokers","model":"img/ref-09-modelo.jpg","studio":"img/ref-09-peca.jpg"},{"ref":"REF. 10","name":"Colar Círculo Cravejado","mat":"Folheado a Ouro 18k","cat":"Colares \u0026 Chokers","model":"img/ref-10-modelo.jpg","studio":"img/ref-10-peca.jpg"},{"ref":"REF. 11","name":"Colar Quadrado Cristal","mat":"Folheado a Ouro 18k","cat":"Colares \u0026 Chokers","model":"img/ref-11-modelo.jpg","studio":"img/ref-11-peca.jpg"},{"ref":"REF. 12","name":"Colar Relicário Coração Desenhado","mat":"Folheado a Ouro 18k","cat":"Colares \u0026 Chokers","model":"img/ref-12-modelo.jpg","studio":"img/ref-12-peca.jpg"},{"ref":"REF. 13","name":"Bracelete Liso Ondas","mat":"Folheado a Ouro 18k e Prata 925","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-13-modelo.jpg","studio":"img/ref-13-peca.jpg"},{"ref":"REF. 14","name":"Bracelete Gota Vazada","mat":"Folheado a Ouro 18k","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-14-modelo.jpg","studio":"img/ref-14-peca.jpg"},{"ref":"REF. 15","name":"Pulseira Coração Cristal","mat":"Aço Inoxidável • Ouro 18k","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-15-modelo.jpg","studio":""},{"ref":"REF. 16","name":"Pulseira Elos Clássica","mat":"Folheado a Ouro 18k e Prata 925","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-16-modelo.jpg","studio":"img/ref-16-peca.jpg"},{"ref":"REF. 17","name":"Pulseira Elos Arredondados","mat":"Folheado a Ouro 18k e Prata 925","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-17-modelo.jpg","studio":"img/ref-17-peca.jpg"},{"ref":"REF. 18","name":"Pulseira Inspiração VG e Pontos de Luz","mat":"Folheado a Ouro 18k e Prata","cat":"Pulseiras \u0026 Braceletes","model":"img/ref-18-modelo.jpg","studio":"img/ref-18-peca.jpg"},{"ref":"REF. 19","name":"Conjunto Choker, Brinco e Bracelete Borboleta","mat":"Folheado a Ouro 18k e Prata","cat":"Conjuntos \u0026 Kits","model":"img/ref-19-modelo.jpg","studio":"img/ref-19-peca.jpg"},{"ref":"REF. 20","name":"Conjunto Choker Aro e Brinco Flor Desenhada","mat":"Folheado a Ouro 18k e Prata","cat":"Conjuntos \u0026 Kits","model":"img/ref-20-modelo.jpg","studio":"img/ref-20-peca.jpg"},{"ref":"REF. 21","name":"Conjunto Colar e Brinco Espírito Santo","mat":"Folheado a Ouro 18k e Prata","cat":"Conjuntos \u0026 Kits","model":"img/ref-21-modelo.jpg","studio":"img/ref-21-peca.jpg"},{"ref":"REF. 22","name":"Conjunto Colar e Brinco Pingente Árvore","mat":"Folheado a Ouro 18k","cat":"Conjuntos \u0026 Kits","model":"img/ref-22-modelo.jpg","studio":"img/ref-22-peca.jpg"},{"ref":"REF. 23","name":"Kit Mariana (Mix de Anéis)","mat":"Folheados • Mix Exclusivo","cat":"Conjuntos \u0026 Kits","model":"img/ref-23-modelo.jpg","studio":""},{"ref":"REF. 24","name":"Kit Pincel Sereia (5 Peças)","mat":"Acessório Especial","cat":"Conjuntos \u0026 Kits","model":"","studio":"img/ref-24-peca.jpg"},{"ref":"REF. 25","name":"Brinco Argola Martelada","mat":"Aço Inoxidável • Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-25-modelo.jpg","studio":"img/ref-25-peca.jpg"},{"ref":"REF. 26","name":"Brinco Argola Texturizada","mat":"Aço Inoxidável • Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-26-modelo.jpg","studio":"img/ref-26-peca.jpg"},{"ref":"REF. 27","name":"Brinco Argola Torcida","mat":"Aço Inoxidável • Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-27-modelo.jpg","studio":"img/ref-27-peca.jpg"},{"ref":"REF. 28","name":"Brinco Estrela do Mar Resinada","mat":"Aço Inoxidável • Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-28-modelo.jpg","studio":"img/ref-28-peca.jpg"},{"ref":"REF. 29","name":"Brinco Fio Design Gota","mat":"Aço Inoxidável • Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-29-modelo.jpg","studio":"img/ref-29-peca.jpg"},{"ref":"REF. 30","name":"Brinco Dois Círculos Resinados (Rosa e Branco)","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-30-modelo.jpg","studio":"img/ref-30-peca.jpg"},{"ref":"REF. 31","name":"Brinco Dois Círculos Resinados (Lilás e Branco)","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-31-modelo.jpg","studio":"img/ref-31-peca.jpg"},{"ref":"REF. 32","name":"Brinco Dois Círculos Resinados (Turquesa e Branco)","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-32-modelo.jpg","studio":"img/ref-32-peca.jpg"},{"ref":"REF. 33","name":"Brinco Orgânico Resinado (Branco Perolado)","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-33-modelo.jpg","studio":"img/ref-33-peca.jpg"},{"ref":"REF. 34","name":"Brinco Orgânico Resinado (Terracota)","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-34-modelo.jpg","studio":"img/ref-34-peca.jpg"},{"ref":"REF. 35","name":"Brinco Orgânico Resinado (Rosa)","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-35-modelo.jpg","studio":"img/ref-35-peca.jpg"},{"ref":"REF. 36","name":"Brinco Oval Duplo Resinado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-36-modelo.jpg","studio":"img/ref-36-peca.jpg"},{"ref":"REF. 37","name":"Brinco Flor Resinada com Cristal (Salmão)","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-37-modelo.jpg","studio":"img/ref-37-peca.jpg"},{"ref":"REF. 38","name":"Brinco Flor Resinada com Cristal (Pink)","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-38-modelo.jpg","studio":"img/ref-38-peca.jpg"},{"ref":"REF. 39","name":"Brinco Flor Orgânica Resinada com Microzircônias","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-39-modelo.jpg","studio":"img/ref-39-peca.jpg"},{"ref":"REF. 40","name":"Brinco Besouro com Microzircônias","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-40-modelo.jpg","studio":"img/ref-40-peca.jpg"},{"ref":"REF. 41","name":"Brinco Borboleta com Cristais","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-41-modelo.jpg","studio":"img/ref-41-peca.jpg"},{"ref":"REF. 42","name":"Brinco Círculo de Zircônia com Flor","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-42-modelo.jpg","studio":"img/ref-42-peca.jpg"},{"ref":"REF. 43","name":"Brinco Losango Cravejado com Zircônias","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-43-modelo.jpg","studio":"img/ref-43-peca.jpg"},{"ref":"REF. 44","name":"Brinco Triangular Cravejado com Zircônias","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-44-modelo.jpg","studio":"img/ref-44-peca.jpg"},{"ref":"REF. 45","name":"Brinco Ear Hook Cravejado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-45-modelo.jpg","studio":"img/ref-45-peca.jpg"},{"ref":"REF. 46","name":"Brinco Fios Cravejados","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-46-modelo.jpg","studio":"img/ref-46-peca.jpg"},{"ref":"REF. 47","name":"Brinco Ponteira Cravejada com Coração","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-47-modelo.jpg","studio":"img/ref-47-peca.jpg"},{"ref":"REF. 48","name":"Brinco Ponteira Inspiração VG e Círculo com Cristais","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"","studio":"img/ref-48-peca.jpg"},{"ref":"REF. 49","name":"Brinco Quadrado Cravejado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-49-modelo.jpg","studio":"img/ref-49-peca.jpg"},{"ref":"REF. 50","name":"Brinco Trevo com Cristais","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-50-modelo.jpg","studio":"img/ref-50-peca.jpg"},{"ref":"REF. 51","name":"Brinco Ponto de Luz Cristal Rosé","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-51-modelo.jpg","studio":"img/ref-51-peca.jpg"},{"ref":"REF. 52","name":"Brinco Flor Pendente Texturizada","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-52-modelo.jpg","studio":"img/ref-52-peca.jpg"},{"ref":"REF. 53","name":"Brinco Floral Esculpido Texturizado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-53-modelo.jpg","studio":"img/ref-53-peca.jpg"},{"ref":"REF. 54","name":"Brinco Buquê de Flores Texturizado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-54-modelo.jpg","studio":"img/ref-54-peca.jpg"},{"ref":"REF. 55","name":"Brinco Rosas Texturizado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-55-modelo.jpg","studio":"img/ref-55-peca.jpg"},{"ref":"REF. 56","name":"Brinco Flor Detalhada","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-56-modelo.jpg","studio":"img/ref-56-peca.jpg"},{"ref":"REF. 57","name":"Brinco Flor Texturizada","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-57-modelo.jpg","studio":"img/ref-57-peca.jpg"},{"ref":"REF. 58","name":"Brinco Estrela do Mar","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-58-modelo.jpg","studio":"img/ref-58-peca.jpg"},{"ref":"REF. 59","name":"Brinco Coração Detalhado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-59-modelo.jpg","studio":"img/ref-59-peca.jpg"},{"ref":"REF. 60","name":"Brinco Coração Detalhado Vazado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-60-modelo.jpg","studio":"img/ref-60-peca.jpg"},{"ref":"REF. 61","name":"Brinco Coração Martelado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-61-modelo.jpg","studio":"img/ref-61-peca.jpg"},{"ref":"REF. 62","name":"Brinco Gota Martelada","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-62-modelo.jpg","studio":"img/ref-62-peca.jpg"},{"ref":"REF. 63","name":"Brinco Gota Vazada","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-63-modelo.jpg","studio":"img/ref-63-peca.jpg"},{"ref":"REF. 64","name":"Brinco Orgânico Martelado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-64-modelo.jpg","studio":"img/ref-64-peca.jpg"},{"ref":"REF. 65","name":"Brinco Orgânico Texturizado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-65-modelo.jpg","studio":"img/ref-65-peca.jpg"},{"ref":"REF. 66","name":"Brinco Orgânico Vazado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-66-modelo.jpg","studio":"img/ref-66-peca.jpg"},{"ref":"REF. 67","name":"Brinco Dourado Martelado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-67-modelo.jpg","studio":"img/ref-67-peca.jpg"},{"ref":"REF. 68","name":"Brinco Design Vazado","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-68-modelo.jpg","studio":"img/ref-68-peca.jpg"},{"ref":"REF. 69","name":"Brinco Círculo Torcido","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-69-modelo.jpg","studio":"img/ref-69-peca.jpg"},{"ref":"REF. 70","name":"Brinco Ponteira Círculo Vazado","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-70-modelo.jpg","studio":"img/ref-70-peca.jpg"},{"ref":"REF. 71","name":"Brinco Círculo Fios Vazados","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-71-modelo.jpg","studio":"img/ref-71-peca.jpg"},{"ref":"REF. 72","name":"Brinco Círculos Entrelaçados (P)","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-72-modelo.jpg","studio":"img/ref-72-peca.jpg"},{"ref":"REF. 73","name":"Brinco Espiral Liso","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-73-modelo.jpg","studio":"img/ref-73-peca.jpg"},{"ref":"REF. 74","name":"Brinco Elos Vazados","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-74-modelo.jpg","studio":"img/ref-74-peca.jpg"},{"ref":"REF. 75","name":"Brinco Ponteira 3 Fios (P)","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-75-modelo.jpg","studio":"img/ref-75-peca.jpg"},{"ref":"REF. 76","name":"Trio de Brincos Círculo Texturizado e Ponto de Luz","mat":"Folheado a Ouro 18k","cat":"Brincos \u0026 Trios","model":"img/ref-76-modelo.jpg","studio":"img/ref-76-peca.jpg"},{"ref":"REF. 77","name":"Trio de Brincos Argola Lisa","mat":"Folheado a Ouro 18k e Prata","cat":"Brincos \u0026 Trios","model":"img/ref-77-modelo.jpg","studio":"img/ref-77-peca.jpg"}];
+const CATS = ["Todas", "Anéis", "Colares & Chokers", "Pulseiras & Braceletes", "Conjuntos & Kits", "Brincos & Trios"];
+let activeCat = "Todas";
+let globalMode = "model";
+const cardModes = {};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function getCardMode(it) {
+  if (globalMode === "split" && it.model && it.studio) return "split";
+  const pref = cardModes[it.ref] || (globalMode === "split" ? "model" : globalMode);
+  if (pref === "studio" && it.studio) return "studio";
+  if (pref === "model" && it.model) return "model";
+  return it.model ? "model" : "studio";
+}
+
+function toggleCard(ref, ev) {
+  if (ev) ev.stopPropagation();
+  const it = ITEMS.find(x => x.ref === ref);
+  if (!it || !it.model || !it.studio) return;
+  const cur = getCardMode(it);
+  cardModes[ref] = (cur === "model") ? "studio" : "model";
+  if (globalMode === "split") globalMode = "model";
+  renderGrid();
+}
+
+function setGlobalMode(mode, btn) {
+  globalMode = mode;
+  Object.keys(cardModes).forEach(k => delete cardModes[k]);
+  document.querySelectorAll(".vs-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderGrid();
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = CATS.map(c => {
+    const count = c === "Todas" ? ITEMS.length : ITEMS.filter(i => i.cat === c).length;
+    return '<button class="tab ' + (c === activeCat ? 'active' : '') + '" onclick="setCat(\'' + c.replace(/'/g, "\\'") + '\')">' + c + ' (' + count + ')</button>';
+  }).join("");
+}
+
+function setCat(c) { activeCat = c; renderTabs(); renderGrid(); }
+
+function askWhatsApp(ref, name, btn) {
+  const txt = "Olá! Gostaria de consultar o valor e disponibilidade da peça " + ref + " (" + name + ").";
+  if (WHATSAPP_NUMBER) {
+    window.open("https://wa.me/" + WHATSAPP_NUMBER.replace(/\D/g, "") + "?text=" + encodeURIComponent(txt), "_blank");
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const old = btn.textContent;
+      btn.textContent = "Copiado ✓";
+      showToast("Mensagem da " + ref + " copiada! Cole no WhatsApp.");
+      setTimeout(() => btn.textContent = old, 1800);
+    }).catch(() => showToast("Envie o código " + ref + " no WhatsApp!"));
+  } else {
+    showToast("Envie o código " + ref + " no WhatsApp!");
+  }
+}
+
+let modalItem = null;
+let modalTab = "model";
+function openModal(ref) {
+  modalItem = ITEMS.find(x => x.ref === ref);
+  if (!modalItem) return;
+  document.getElementById("mRef").textContent = modalItem.ref;
+  document.getElementById("mRefFoot").textContent = modalItem.ref;
+  document.getElementById("mTitle").textContent = modalItem.name;
+  document.getElementById("mMat").textContent = modalItem.mat;
+  document.getElementById("mCopyBtn").onclick = function() { askWhatsApp(modalItem.ref, modalItem.name, this); };
+  modalTab = (modalItem.model && modalItem.studio) ? getCardMode(modalItem) : (modalItem.model ? "model" : "studio");
+  renderModal();
+  document.getElementById("modalBg").classList.add("open");
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+function setModalTab(t) { modalTab = t; renderModal(); }
+function renderModal() {
+  const tabs = document.getElementById("mTabs");
+  const media = document.getElementById("mMedia");
+  let btns = "";
+  if (modalItem.model) btns += '<button class="m-tab ' + (modalTab==="model"?"active":"") + '" onclick="setModalTab(\'model\')">Na Modelo</button>';
+  if (modalItem.studio) btns += '<button class="m-tab ' + (modalTab==="studio"?"active":"") + '" onclick="setModalTab(\'studio\')">Só a Peça</button>';
+  if (modalItem.model && modalItem.studio) btns += '<button class="m-tab ' + (modalTab==="pair"?"active":"") + '" onclick="setModalTab(\'pair\')">Comparar Lado a Lado</button>';
+  tabs.innerHTML = btns;
+  media.className = "modal-media" + (modalTab==="pair" ? " pair" : "");
+  if (modalTab === "pair") {
+    media.innerHTML = '<img src="' + modalItem.model + '"><img src="' + modalItem.studio + '">';
+  } else {
+    const src = (modalTab === "studio" && modalItem.studio) ? modalItem.studio : modalItem.model;
+    media.innerHTML = '<img src="' + src + '">';
+  }
+}
+
+function renderGrid() {
+  const q = document.getElementById("search").value.toLowerCase().trim();
+  const filtered = ITEMS.filter(i => {
+    const okCat = activeCat === "Todas" || i.cat === activeCat;
+    const okQ = !q || i.name.toLowerCase().includes(q) || i.ref.toLowerCase().includes(q) || i.mat.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+  document.getElementById("countInfo").textContent = filtered.length + " peça" + (filtered.length === 1 ? "" : "s") + " exibida" + (filtered.length === 1 ? "" : "s");
+  document.getElementById("grid").innerHTML = filtered.map(i => {
+    const mode = getCardMode(i);
+    const hasPair = !!(i.model && i.studio);
+    let imgHtml = "";
+    let boxClass = "img-box";
+    if (mode === "split" && hasPair) {
+      boxClass += " split";
+      imgHtml =
+        '<div class="half"><img src="' + i.model + '" alt="' + i.name + ' na modelo" loading="lazy"></div>' +
+        '<div class="half studio"><img src="' + i.studio + '" alt="' + i.name + ' só a peça" loading="lazy"></div>';
+    } else {
+      if (mode === "studio") boxClass += " studio-mode";
+      const src = mode === "studio" ? i.studio : i.model;
+      const pill = hasPair
+        ? '<button class="toggle-pill" onclick="toggleCard(\'' + i.ref + '\', event)">' + (mode === "model" ? "🔄 Ver só a peça" : "🔄 Ver na modelo") + '</button>'
+        : '<span class="toggle-pill" style="cursor:default;">' + (i.model ? "Na modelo" : "Só a peça") + '</span>';
+      imgHtml = '<img src="' + src + '" alt="' + i.name + '" loading="lazy">' + pill;
+    }
+    const clickAction = hasPair ? 'onclick="toggleCard(\'' + i.ref + '\', event)"' : 'onclick="openModal(\'' + i.ref + '\')"';
+    return '<div class="card">' +
+      '<div class="' + boxClass + '" ' + clickAction + '>' +
+        '<span class="badge">' + i.ref + '</span>' +
+        '<button class="zoom-btn" onclick="event.stopPropagation(); openModal(\'' + i.ref + '\')">🔍 Ampliar</button>' +
+        imgHtml +
+      '</div>' +
+      '<div class="body">' +
+        '<div><div class="title">' + i.name + '</div><div class="mat">' + i.mat + '</div></div>' +
+        '<div class="actions">' +
+          '<button class="btn" onclick="askWhatsApp(\'' + i.ref + '\', \'' + i.name.replace(/'/g, "\\'") + '\', this)">Consultar no WhatsApp</button>' +
+          (hasPair ? '<button class="btn-alt" onclick="openModal(\'' + i.ref + '\')">2 fotos</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+document.getElementById("search").addEventListener("input", renderGrid);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+renderTabs();
+renderGrid();
+</script>
+</body>
+</html>
