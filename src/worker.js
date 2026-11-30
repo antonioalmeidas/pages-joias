@@ -1,16 +1,52 @@
-export async function onRequestPost(context) {
-  const { request, env } = context;
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
 
+    if (url.pathname === "/api/auth" && request.method === "POST") {
+      return handleAuth(request, env);
+    }
+
+    if (url.pathname === "/api/upload" && request.method === "POST") {
+      return handleUpload(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
+
+async function handleAuth(request, env) {
   try {
     if (!env.ADMIN_PASSWORD) {
       return jsonResponse(
-        { ok: false, error: "Variável ADMIN_PASSWORD não configurada na Cloudflare Pages." },
+        { ok: false, error: "Variável ADMIN_PASSWORD não configurada na Cloudflare." },
+        500
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const password = body && typeof body.password === "string" ? body.password : "";
+
+    if (!password || password !== env.ADMIN_PASSWORD) {
+      return jsonResponse({ ok: false, error: "Senha incorreta." }, 401);
+    }
+
+    return jsonResponse({ ok: true });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message || "Erro interno." }, 500);
+  }
+}
+
+async function handleUpload(request, env) {
+  try {
+    if (!env.ADMIN_PASSWORD) {
+      return jsonResponse(
+        { ok: false, error: "Variável ADMIN_PASSWORD não configurada na Cloudflare." },
         500
       );
     }
     if (!env.GITHUB_TOKEN) {
       return jsonResponse(
-        { ok: false, error: "Variável GITHUB_TOKEN não configurada na Cloudflare Pages." },
+        { ok: false, error: "Variável GITHUB_TOKEN não configurada na Cloudflare." },
         500
       );
     }
@@ -52,7 +88,7 @@ export async function onRequestPost(context) {
       "X-GitHub-Api-Version": "2022-11-28"
     };
 
-    // 1. Ler catalogo.json atual e head commit da branch
+    // 1. Ler catalogo.json atual em public/data/catalogo.json e head commit da branch
     const refData = await ghFetch(
       `https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${branch}`,
       { headers: ghHeaders }
@@ -66,11 +102,10 @@ export async function onRequestPost(context) {
     const baseTreeSha = commitData.tree.sha;
 
     const catFile = await ghFetch(
-      `https://api.github.com/repos/${owner}/${repo}/contents/data/catalogo.json?ref=${branch}`,
+      `https://api.github.com/repos/${owner}/${repo}/contents/public/data/catalogo.json?ref=${branch}`,
       { headers: ghHeaders }
     );
-    const catalogText = decodeBase64Utf8(catFile.content);
-    const catalog = JSON.parse(catalogText);
+    const catalog = JSON.parse(decodeBase64Utf8(catFile.content));
 
     if (catalog.some((x) => String(x.ref).trim().toUpperCase() === ref)) {
       return jsonResponse(
@@ -79,7 +114,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 2. Gerar nomes de arquivo limpos e criar blobs das imagens
+    // 2. Gerar nomes de arquivo limpos e criar blobs em public/img/
     const slug = ref
       .toLowerCase()
       .normalize("NFD")
@@ -89,11 +124,11 @@ export async function onRequestPost(context) {
     const suffix = Date.now().toString().slice(-4);
 
     const treeEntries = [];
-    let modelPath = "";
-    let studioPath = "";
+    let modelRel = "";
+    let studioRel = "";
 
     if (modelB64) {
-      modelPath = `img/${slug}-${suffix}-modelo.jpg`;
+      modelRel = `img/${slug}-${suffix}-modelo.jpg`;
       const blob = await ghFetch(
         `https://api.github.com/repos/${owner}/${repo}/git/blobs`,
         {
@@ -102,11 +137,16 @@ export async function onRequestPost(context) {
           body: JSON.stringify({ content: modelB64, encoding: "base64" })
         }
       );
-      treeEntries.push({ path: modelPath, mode: "100644", type: "blob", sha: blob.sha });
+      treeEntries.push({
+        path: `public/${modelRel}`,
+        mode: "100644",
+        type: "blob",
+        sha: blob.sha
+      });
     }
 
     if (studioB64) {
-      studioPath = `img/${slug}-${suffix}-peca.jpg`;
+      studioRel = `img/${slug}-${suffix}-peca.jpg`;
       const blob = await ghFetch(
         `https://api.github.com/repos/${owner}/${repo}/git/blobs`,
         {
@@ -115,7 +155,12 @@ export async function onRequestPost(context) {
           body: JSON.stringify({ content: studioB64, encoding: "base64" })
         }
       );
-      treeEntries.push({ path: studioPath, mode: "100644", type: "blob", sha: blob.sha });
+      treeEntries.push({
+        path: `public/${studioRel}`,
+        mode: "100644",
+        type: "blob",
+        sha: blob.sha
+      });
     }
 
     const newItem = {
@@ -123,11 +168,10 @@ export async function onRequestPost(context) {
       name,
       mat,
       cat,
-      model: modelPath,
-      studio: studioPath
+      model: modelRel,
+      studio: studioRel
     };
 
-    // Inserir agrupado no final da mesma categoria, se ela ja existir
     let insertIdx = catalog.length;
     for (let idx = catalog.length - 1; idx >= 0; idx--) {
       if (catalog[idx].cat === cat) {
@@ -149,7 +193,7 @@ export async function onRequestPost(context) {
       }
     );
     treeEntries.push({
-      path: "data/catalogo.json",
+      path: "public/data/catalogo.json",
       mode: "100644",
       type: "blob",
       sha: catalogBlob.sha
