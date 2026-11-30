@@ -646,5 +646,13 @@
     "cat": "Brincos & Trios",
     "model": "",
     "studio": "img/ref-83-8745-peca.jpg"
+  },
+  {
+    "ref": "REF. 84",
+    "name": "Coração cravejado M",
+    "mat": "Folheado a Prata",
+    "cat": "Brincos & Trios",
+    "model": "img/ref-84-2987-modelo.jpg",
+    "studio": "img/ref-84-2987-peca.jpg"
   }
 ]
