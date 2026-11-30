@@ -27,6 +27,10 @@ let modalTab = "model";
 
 // Estado do painel admin
 let adminPassword = sessionStorage.getItem("folheados_admin_pass") || "";
+let adminTab = "new"; // 'new' | 'manage'
+let editingOriginalRef = "";
+let keepExistingModel = false;
+let keepExistingStudio = false;
 let photoMode = "both"; // 'both' | 'single'
 let preparedModelDataUrl = "";
 let preparedStudioDataUrl = "";
@@ -325,10 +329,19 @@ function getNextRefSuggestion() {
   return "REF. " + String(maxNum + 1).padStart(2, "0");
 }
 
+function normalizeSearchText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 function openAdminModal() {
   document.getElementById("authError").textContent = "";
   document.getElementById("uploadError").textContent = "";
   document.getElementById("uploadSuccess").textContent = "";
+  document.getElementById("manageError").textContent = "";
+  document.getElementById("manageSuccess").textContent = "";
   if (adminPassword) {
     showUploadStep();
   } else {
@@ -343,18 +356,200 @@ function closeAdminModal() {
 
 function showAuthStep() {
   document.getElementById("authForm").hidden = false;
-  document.getElementById("uploadForm").hidden = true;
+  document.getElementById("adminPanel").hidden = true;
   document.getElementById("adminModalTitle").textContent = "Acesso do lojista";
   setTimeout(() => document.getElementById("adminPass").focus(), 60);
 }
 
 function showUploadStep() {
   document.getElementById("authForm").hidden = true;
-  document.getElementById("uploadForm").hidden = false;
-  document.getElementById("adminModalTitle").textContent = "Adicionar nova peça";
-  const refInput = document.getElementById("upRef");
-  if (!refInput.value.trim()) {
-    refInput.value = getNextRefSuggestion();
+  document.getElementById("adminPanel").hidden = false;
+  document.getElementById("adminModalTitle").textContent = "Gerenciar catálogo";
+  setAdminTab(adminTab || "new");
+  renderManageList();
+}
+
+function setAdminTab(tab) {
+  adminTab = tab === "manage" ? "manage" : "new";
+  document.querySelectorAll(".admin-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.atab === adminTab);
+  });
+  document.getElementById("manageListBox").hidden = adminTab !== "manage";
+  document.getElementById("uploadForm").hidden = adminTab !== "new";
+  if (adminTab === "new" && !editingOriginalRef) {
+    const refInput = document.getElementById("upRef");
+    if (!refInput.value.trim()) {
+      refInput.value = getNextRefSuggestion();
+    }
+  }
+  if (adminTab === "manage") {
+    renderManageList();
+  }
+}
+
+function updateSubmitButtonLabel() {
+  document.getElementById("uploadSubmitBtn").textContent = editingOriginalRef
+    ? "Salvar alterações"
+    : "Publicar peça no catálogo";
+}
+
+function cancelEdit(keepMessages = false) {
+  editingOriginalRef = "";
+  keepExistingModel = false;
+  keepExistingStudio = false;
+  document.getElementById("editBanner").hidden = true;
+  document.getElementById("editBannerText").textContent = "";
+  document.getElementById("upName").value = "";
+  document.getElementById("upMat").value = "Folheado a ouro 18k";
+  document.getElementById("upRef").value = getNextRefSuggestion();
+  if (!keepMessages) {
+    document.getElementById("uploadError").textContent = "";
+    document.getElementById("uploadSuccess").textContent = "";
+  }
+  resetUploadPreviews();
+  setPhotoMode("both");
+  updateSubmitButtonLabel();
+}
+
+function startEditItem(ref) {
+  const item = ITEMS.find((x) => x.ref === ref);
+  if (!item) return;
+  editingOriginalRef = item.ref;
+  keepExistingModel = Boolean(item.model);
+  keepExistingStudio = Boolean(item.studio);
+
+  document.getElementById("uploadError").textContent = "";
+  document.getElementById("uploadSuccess").textContent = "";
+  resetUploadPreviews();
+
+  document.getElementById("upRef").value = item.ref;
+  document.getElementById("upCat").value = CATS.includes(item.cat) ? item.cat : "Anéis";
+  document.getElementById("upName").value = item.name || "";
+  document.getElementById("upMat").value = item.mat || "";
+
+  if (item.model && item.studio) {
+    setPhotoMode("both");
+    const mPrev = document.getElementById("upModelPreview");
+    const sPrev = document.getElementById("upStudioPreview");
+    mPrev.src = item.model;
+    mPrev.hidden = false;
+    sPrev.src = item.studio;
+    sPrev.hidden = false;
+    document.getElementById("upModelLabel").textContent = "Foto atual mantida (toque para trocar)";
+    document.getElementById("upStudioLabel").textContent = "Foto atual mantida (toque para trocar)";
+  } else {
+    setPhotoMode("single");
+    const isModel = Boolean(item.model);
+    const radio = document.querySelector(
+      'input[name="singleType"][value="' + (isModel ? "model" : "studio") + '"]'
+    );
+    if (radio) radio.checked = true;
+    const imgSrc = item.model || item.studio;
+    if (imgSrc) {
+      const prev = document.getElementById("upSinglePreview");
+      prev.src = imgSrc;
+      prev.hidden = false;
+      document.getElementById("upSingleLabel").textContent =
+        "Foto atual mantida (toque para trocar)";
+    }
+  }
+
+  document.getElementById("editBannerText").textContent =
+    "Editando " + item.ref + " — " + item.name;
+  document.getElementById("editBanner").hidden = false;
+  updateSubmitButtonLabel();
+  setAdminTab("new");
+}
+
+function renderManageList() {
+  const listEl = document.getElementById("manageList");
+  if (!listEl) return;
+  const q = normalizeSearchText(document.getElementById("manageSearch").value.trim());
+  const filtered = ITEMS.filter((it) => {
+    if (!q) return true;
+    return normalizeSearchText(it.ref + " " + it.name + " " + it.cat).includes(q);
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty-state">Nenhuma peça encontrada.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((it) => {
+      const thumb = it.model || it.studio || "";
+      const refEsc = escapeHtml(it.ref);
+      return (
+        '<div class="manage-row">' +
+        (thumb
+          ? '<img class="manage-thumb" src="' + escapeHtml(thumb) + '" alt="' + escapeHtml(it.name) + '" loading="lazy">'
+          : '<div class="manage-thumb"></div>') +
+        '<div class="manage-info">' +
+        '<div class="manage-name">' + refEsc + " — " + escapeHtml(it.name) + "</div>" +
+        '<div class="manage-meta">' + escapeHtml(it.cat) + (it.mat ? " • " + escapeHtml(it.mat) : "") + "</div>" +
+        "</div>" +
+        '<div class="manage-btns">' +
+        '<button type="button" class="m-act" data-mact="edit" data-ref="' + refEsc + '">Editar</button>' +
+        '<button type="button" class="m-act m-act-del" data-mact="delete" data-ref="' + refEsc + '">Excluir</button>' +
+        "</div>" +
+        "</div>"
+      );
+    })
+    .join("");
+}
+
+async function deleteCatalogItem(ref, btn) {
+  const item = ITEMS.find((x) => x.ref === ref);
+  if (!item) return;
+  if (!window.confirm('Excluir "' + item.ref + " — " + item.name + '" do catálogo para todas as clientes?')) {
+    return;
+  }
+  const errEl = document.getElementById("manageError");
+  const okEl = document.getElementById("manageSuccess");
+  errEl.textContent = "";
+  okEl.textContent = "";
+  const originalLabel = btn ? btn.textContent : "Excluir";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Excluindo...";
+  }
+  try {
+    const res = await fetch("/api/manage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        password: adminPassword,
+        action: "delete",
+        ref
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      adminPassword = "";
+      sessionStorage.removeItem("folheados_admin_pass");
+      showAuthStep();
+      document.getElementById("authError").textContent = "Sessão expirada. Digite a senha novamente.";
+      return;
+    }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Não foi possível excluir a peça.");
+    }
+    ITEMS = ITEMS.filter((x) => x.ref !== ref);
+    if (editingOriginalRef === ref) {
+      cancelEdit();
+    }
+    renderTabs();
+    renderGrid();
+    renderManageList();
+    okEl.textContent =
+      "Peça " + ref + " excluída! Em ~30 segundos estará atualizada para todas as clientes.";
+    showToast(ref + " excluída!");
+  } catch (err) {
+    errEl.textContent = err.message || "Erro ao excluir.";
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }
   }
 }
 
@@ -492,6 +687,28 @@ function setupEventListeners() {
     });
   });
 
+  document.querySelectorAll(".admin-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setAdminTab(btn.dataset.atab));
+  });
+
+  document.getElementById("cancelEditBtn").addEventListener("click", () => {
+    cancelEdit();
+  });
+
+  document.getElementById("manageSearch").addEventListener("input", renderManageList);
+
+  document.getElementById("manageList").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mact]");
+    if (!btn) return;
+    const act = btn.dataset.mact;
+    const ref = btn.dataset.ref;
+    if (act === "edit") {
+      startEditItem(ref);
+    } else if (act === "delete") {
+      deleteCatalogItem(ref, btn);
+    }
+  });
+
   document.querySelectorAll(".pm-btn").forEach((btn) => {
     btn.addEventListener("click", () => setPhotoMode(btn.dataset.pm));
   });
@@ -516,6 +733,8 @@ function setupEventListeners() {
     adminPassword = "";
     sessionStorage.removeItem("folheados_admin_pass");
     document.getElementById("adminPass").value = "";
+    cancelEdit();
+    setAdminTab("new");
     showAuthStep();
   });
 
@@ -556,6 +775,10 @@ function setupEventListeners() {
     errEl.textContent = "";
     okEl.textContent = "";
 
+    const isEdit = Boolean(editingOriginalRef);
+    const prevRef = editingOriginalRef;
+    const oldItem = isEdit ? ITEMS.find((x) => x.ref === prevRef) : null;
+
     let ref = document.getElementById("upRef").value.trim().toUpperCase();
     if (/^\d+$/.test(ref)) ref = "REF. " + ref.padStart(2, "0");
     const cat = document.getElementById("upCat").value;
@@ -564,38 +787,58 @@ function setupEventListeners() {
 
     let modelData = "";
     let studioData = "";
+    let sendKeepModel = false;
+    let sendKeepStudio = false;
+
     if (photoMode === "both") {
       modelData = preparedModelDataUrl;
       studioData = preparedStudioDataUrl;
-      if (!modelData || !studioData) {
+      sendKeepModel = isEdit && !modelData && keepExistingModel;
+      sendKeepStudio = isEdit && !studioData && keepExistingStudio;
+      if ((!modelData && !sendKeepModel) || (!studioData && !sendKeepStudio)) {
         errEl.textContent = "Selecione as duas fotos (na modelo e só a peça), ou mude para 'Apenas 1 foto'.";
         return;
       }
     } else {
-      if (!preparedSingleDataUrl) {
+      const singleType = document.querySelector('input[name="singleType"]:checked').value;
+      const hasExistingForType =
+        isEdit && (singleType === "model" ? keepExistingModel : keepExistingStudio);
+      if (!preparedSingleDataUrl && !hasExistingForType) {
         errEl.textContent = "Selecione a foto da peça.";
         return;
       }
-      const singleType = document.querySelector('input[name="singleType"]:checked').value;
-      if (singleType === "model") {
-        modelData = preparedSingleDataUrl;
+      if (preparedSingleDataUrl) {
+        if (singleType === "model") {
+          modelData = preparedSingleDataUrl;
+        } else {
+          studioData = preparedSingleDataUrl;
+        }
       } else {
-        studioData = preparedSingleDataUrl;
+        sendKeepModel = singleType === "model" && keepExistingModel;
+        sendKeepStudio = singleType === "studio" && keepExistingStudio;
       }
     }
 
     btn.disabled = true;
-    btn.textContent = "Publicando...";
+    btn.textContent = isEdit ? "Salvando..." : "Publicando...";
     try {
-      const res = await fetch("/api/upload", {
+      const payload = {
+        password: adminPassword,
+        action: isEdit ? "update" : "create",
+        item: { ref, name, mat, cat },
+        modelImageBase64: modelData ? modelData.split(",")[1] : "",
+        studioImageBase64: studioData ? studioData.split(",")[1] : ""
+      };
+      if (isEdit) {
+        payload.originalRef = prevRef;
+        payload.keepExistingModel = sendKeepModel;
+        payload.keepExistingStudio = sendKeepStudio;
+      }
+
+      const res = await fetch("/api/manage", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password: adminPassword,
-          item: { ref, name, mat, cat },
-          modelImageBase64: modelData ? modelData.split(",")[1] : "",
-          studioImageBase64: studioData ? studioData.split(",")[1] : ""
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -606,34 +849,50 @@ function setupEventListeners() {
         return;
       }
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Não foi possível publicar a peça.");
+        throw new Error(data.error || "Não foi possível salvar a peça.");
       }
 
-      // Atualiza imediatamente na tela atual enquanto a Cloudflare conclui o deploy (~30s)
-      ITEMS.push({
+      const updatedItem = {
         ref: data.item.ref,
         name: data.item.name,
         mat: data.item.mat,
         cat: data.item.cat,
-        model: modelData,
-        studio: studioData
-      });
+        model: modelData || (sendKeepModel && oldItem ? oldItem.model : ""),
+        studio: studioData || (sendKeepStudio && oldItem ? oldItem.studio : "")
+      };
+
+      if (isEdit) {
+        const idx = ITEMS.findIndex((x) => x.ref === prevRef);
+        if (idx >= 0) {
+          ITEMS[idx] = updatedItem;
+        } else {
+          ITEMS.push(updatedItem);
+        }
+        cancelEdit(true);
+        okEl.textContent =
+          "Alterações em " +
+          updatedItem.ref +
+          " salvas! Em ~30 segundos estarão visíveis para todas as clientes.";
+        showToast(updatedItem.ref + " atualizada!");
+      } else {
+        ITEMS.push(updatedItem);
+        document.getElementById("upName").value = "";
+        document.getElementById("upRef").value = getNextRefSuggestion();
+        resetUploadPreviews();
+        okEl.textContent =
+          "Peça " +
+          updatedItem.ref +
+          " enviada para o GitHub! Em ~30 segundos estará visível para todas as clientes.";
+        showToast(updatedItem.ref + " publicada!");
+      }
       renderTabs();
       renderGrid();
-
-      document.getElementById("upName").value = "";
-      document.getElementById("upRef").value = getNextRefSuggestion();
-      resetUploadPreviews();
-      okEl.textContent =
-        "Peça " +
-        data.item.ref +
-        " enviada para o GitHub! Em ~30 segundos estará visível para todas as clientes.";
-      showToast(data.item.ref + " publicada!");
+      renderManageList();
     } catch (err) {
-      errEl.textContent = err.message || "Erro ao publicar.";
+      errEl.textContent = err.message || "Erro ao salvar.";
     } finally {
       btn.disabled = false;
-      btn.textContent = "Publicar peça no catálogo";
+      updateSubmitButtonLabel();
     }
   });
 }

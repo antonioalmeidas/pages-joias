@@ -7,7 +7,11 @@ export default {
     }
 
     if (url.pathname === "/api/upload" && request.method === "POST") {
-      return handleUpload(request, env);
+      return handleManage(request, env, "create");
+    }
+
+    if (url.pathname === "/api/manage" && request.method === "POST") {
+      return handleManage(request, env);
     }
 
     return env.ASSETS.fetch(request);
@@ -36,7 +40,7 @@ async function handleAuth(request, env) {
   }
 }
 
-async function handleUpload(request, env) {
+async function handleManage(request, env, forcedAction = "") {
   try {
     if (!env.ADMIN_PASSWORD) {
       return jsonResponse(
@@ -60,24 +64,7 @@ async function handleUpload(request, env) {
       return jsonResponse({ ok: false, error: "Senha incorreta." }, 401);
     }
 
-    const item = body.item || {};
-    const ref = String(item.ref || "").trim().toUpperCase();
-    const name = String(item.name || "").trim();
-    const mat = String(item.mat || "").trim();
-    const cat = String(item.cat || "").trim();
-    const modelB64 = String(body.modelImageBase64 || "").trim();
-    const studioB64 = String(body.studioImageBase64 || "").trim();
-
-    if (!ref || !name || !mat || !cat) {
-      return jsonResponse(
-        { ok: false, error: "Preencha código REF., descrição, categoria e material." },
-        400
-      );
-    }
-    if (!modelB64 && !studioB64) {
-      return jsonResponse({ ok: false, error: "Envie pelo menos uma foto." }, 400);
-    }
-
+    const action = forcedAction || String(body.action || "create").toLowerCase();
     const owner = env.GITHUB_OWNER || "antonioalmeidas";
     const repo = env.GITHUB_REPO || "pages-joias";
     const branch = env.GITHUB_BRANCH || "main";
@@ -106,91 +93,160 @@ async function handleUpload(request, env) {
       { headers: ghHeaders }
     );
     const catalog = JSON.parse(decodeBase64Utf8(catFile.content));
-
-    if (catalog.some((x) => String(x.ref).trim().toUpperCase() === ref)) {
-      return jsonResponse(
-        { ok: false, error: `Já existe uma peça cadastrada com o código ${ref}.` },
-        409
-      );
-    }
-
-    // 2. Gerar nomes de arquivo limpos e criar blobs em public/img/
-    const slug = ref
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    const suffix = Date.now().toString().slice(-4);
-
     const treeEntries = [];
-    let modelRel = "";
-    let studioRel = "";
+    let commitMessage = "";
+    let resultItem = null;
 
-    if (modelB64) {
-      modelRel = `img/${slug}-${suffix}-modelo.jpg`;
-      const blob = await ghFetch(
-        `https://api.github.com/repos/${owner}/${repo}/git/blobs`,
-        {
-          method: "POST",
-          headers: ghHeaders,
-          body: JSON.stringify({ content: modelB64, encoding: "base64" })
-        }
-      );
-      treeEntries.push({
-        path: `public/${modelRel}`,
-        mode: "100644",
-        type: "blob",
-        sha: blob.sha
-      });
-    }
-
-    if (studioB64) {
-      studioRel = `img/${slug}-${suffix}-peca.jpg`;
-      const blob = await ghFetch(
-        `https://api.github.com/repos/${owner}/${repo}/git/blobs`,
-        {
-          method: "POST",
-          headers: ghHeaders,
-          body: JSON.stringify({ content: studioB64, encoding: "base64" })
-        }
-      );
-      treeEntries.push({
-        path: `public/${studioRel}`,
-        mode: "100644",
-        type: "blob",
-        sha: blob.sha
-      });
-    }
-
-    const newItem = {
-      ref,
-      name,
-      mat,
-      cat,
-      model: modelRel,
-      studio: studioRel
-    };
-
-    let insertIdx = catalog.length;
-    for (let idx = catalog.length - 1; idx >= 0; idx--) {
-      if (catalog[idx].cat === cat) {
-        insertIdx = idx + 1;
-        break;
+    if (action === "delete") {
+      const targetRef = String(body.ref || "").trim().toUpperCase();
+      const idx = catalog.findIndex((x) => String(x.ref).trim().toUpperCase() === targetRef);
+      if (idx === -1) {
+        return jsonResponse({ ok: false, error: `Peça ${targetRef} não encontrada.` }, 404);
       }
-    }
-    catalog.splice(insertIdx, 0, newItem);
 
-    const catalogBlob = await ghFetch(
-      `https://api.github.com/repos/${owner}/${repo}/git/blobs`,
-      {
-        method: "POST",
-        headers: ghHeaders,
-        body: JSON.stringify({
-          content: JSON.stringify(catalog, null, 2),
-          encoding: "utf-8"
-        })
+      const [removed] = catalog.splice(idx, 1);
+      await queueUnusedImageDeletions([removed.model, removed.studio], catalog, {
+        owner,
+        repo,
+        branch,
+        ghHeaders,
+        treeEntries
+      });
+
+      commitMessage = `Remove ${removed.ref} - ${removed.name}`;
+      resultItem = removed;
+    } else if (action === "update") {
+      const originalRef = String(body.originalRef || "").trim().toUpperCase();
+      const idx = catalog.findIndex((x) => String(x.ref).trim().toUpperCase() === originalRef);
+      if (idx === -1) {
+        return jsonResponse({ ok: false, error: `Peça ${originalRef} não encontrada.` }, 404);
       }
+
+      const existing = catalog[idx];
+      const item = body.item || {};
+      const ref = String(item.ref || "").trim().toUpperCase();
+      const name = String(item.name || "").trim();
+      const mat = String(item.mat || "").trim();
+      const cat = String(item.cat || "").trim();
+      const modelB64 = String(body.modelImageBase64 || "").trim();
+      const studioB64 = String(body.studioImageBase64 || "").trim();
+      const keepExistingModel = Boolean(body.keepExistingModel);
+      const keepExistingStudio = Boolean(body.keepExistingStudio);
+
+      if (!ref || !name || !mat || !cat) {
+        return jsonResponse(
+          { ok: false, error: "Preencha código REF., descrição, categoria e material." },
+          400
+        );
+      }
+
+      const duplicate = catalog.some(
+        (x, i) => i !== idx && String(x.ref).trim().toUpperCase() === ref
+      );
+      if (duplicate) {
+        return jsonResponse(
+          { ok: false, error: `Já existe outra peça com o código ${ref}.` },
+          409
+        );
+      }
+
+      const slug = makeSlug(ref);
+      const suffix = Date.now().toString().slice(-4);
+      let modelRel = keepExistingModel ? existing.model || "" : "";
+      let studioRel = keepExistingStudio ? existing.studio || "" : "";
+
+      if (modelB64) {
+        modelRel = `img/${slug}-${suffix}-modelo.jpg`;
+        const blob = await createBlob(owner, repo, ghHeaders, modelB64, "base64");
+        treeEntries.push({ path: `public/${modelRel}`, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      if (studioB64) {
+        studioRel = `img/${slug}-${suffix}-peca.jpg`;
+        const blob = await createBlob(owner, repo, ghHeaders, studioB64, "base64");
+        treeEntries.push({ path: `public/${studioRel}`, mode: "100644", type: "blob", sha: blob.sha });
+      }
+
+      if (!modelRel && !studioRel) {
+        return jsonResponse({ ok: false, error: "A peça precisa ter pelo menos uma foto." }, 400);
+      }
+
+      const updatedItem = { ref, name, mat, cat, model: modelRel, studio: studioRel };
+      catalog.splice(idx, 1);
+
+      if (existing.cat === cat) {
+        catalog.splice(idx, 0, updatedItem);
+      } else {
+        insertInCategory(catalog, updatedItem);
+      }
+
+      const oldUnused = [];
+      if (existing.model && existing.model !== modelRel) oldUnused.push(existing.model);
+      if (existing.studio && existing.studio !== studioRel) oldUnused.push(existing.studio);
+      await queueUnusedImageDeletions(oldUnused, catalog, {
+        owner,
+        repo,
+        branch,
+        ghHeaders,
+        treeEntries
+      });
+
+      commitMessage = `Edita ${ref} - ${name}`;
+      resultItem = updatedItem;
+    } else {
+      // create
+      const item = body.item || {};
+      const ref = String(item.ref || "").trim().toUpperCase();
+      const name = String(item.name || "").trim();
+      const mat = String(item.mat || "").trim();
+      const cat = String(item.cat || "").trim();
+      const modelB64 = String(body.modelImageBase64 || "").trim();
+      const studioB64 = String(body.studioImageBase64 || "").trim();
+
+      if (!ref || !name || !mat || !cat) {
+        return jsonResponse(
+          { ok: false, error: "Preencha código REF., descrição, categoria e material." },
+          400
+        );
+      }
+      if (!modelB64 && !studioB64) {
+        return jsonResponse({ ok: false, error: "Envie pelo menos uma foto." }, 400);
+      }
+
+      if (catalog.some((x) => String(x.ref).trim().toUpperCase() === ref)) {
+        return jsonResponse(
+          { ok: false, error: `Já existe uma peça cadastrada com o código ${ref}.` },
+          409
+        );
+      }
+
+      const slug = makeSlug(ref);
+      const suffix = Date.now().toString().slice(-4);
+      let modelRel = "";
+      let studioRel = "";
+
+      if (modelB64) {
+        modelRel = `img/${slug}-${suffix}-modelo.jpg`;
+        const blob = await createBlob(owner, repo, ghHeaders, modelB64, "base64");
+        treeEntries.push({ path: `public/${modelRel}`, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      if (studioB64) {
+        studioRel = `img/${slug}-${suffix}-peca.jpg`;
+        const blob = await createBlob(owner, repo, ghHeaders, studioB64, "base64");
+        treeEntries.push({ path: `public/${studioRel}`, mode: "100644", type: "blob", sha: blob.sha });
+      }
+
+      const newItem = { ref, name, mat, cat, model: modelRel, studio: studioRel };
+      insertInCategory(catalog, newItem);
+      commitMessage = `Adiciona ${ref} - ${name}`;
+      resultItem = newItem;
+    }
+
+    const catalogBlob = await createBlob(
+      owner,
+      repo,
+      ghHeaders,
+      JSON.stringify(catalog, null, 2),
+      "utf-8"
     );
     treeEntries.push({
       path: "public/data/catalogo.json",
@@ -199,7 +255,6 @@ async function handleUpload(request, env) {
       sha: catalogBlob.sha
     });
 
-    // 3. Criar commit atômico e atualizar a branch
     const newTree = await ghFetch(
       `https://api.github.com/repos/${owner}/${repo}/git/trees`,
       {
@@ -215,7 +270,7 @@ async function handleUpload(request, env) {
         method: "POST",
         headers: ghHeaders,
         body: JSON.stringify({
-          message: `Adiciona ${ref} - ${name}`,
+          message: commitMessage,
           tree: newTree.sha,
           parents: [latestCommitSha]
         })
@@ -231,9 +286,57 @@ async function handleUpload(request, env) {
       }
     );
 
-    return jsonResponse({ ok: true, item: newItem });
+    return jsonResponse({ ok: true, action, item: resultItem });
   } catch (err) {
-    return jsonResponse({ ok: false, error: err.message || "Erro ao enviar para o GitHub." }, 500);
+    return jsonResponse({ ok: false, error: err.message || "Erro ao atualizar no GitHub." }, 500);
+  }
+}
+
+function makeSlug(ref) {
+  return ref
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function insertInCategory(catalog, newItem) {
+  let insertIdx = catalog.length;
+  for (let idx = catalog.length - 1; idx >= 0; idx--) {
+    if (catalog[idx].cat === newItem.cat) {
+      insertIdx = idx + 1;
+      break;
+    }
+  }
+  catalog.splice(insertIdx, 0, newItem);
+}
+
+async function createBlob(owner, repo, ghHeaders, content, encoding) {
+  return ghFetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs`, {
+    method: "POST",
+    headers: ghHeaders,
+    body: JSON.stringify({ content, encoding })
+  });
+}
+
+async function queueUnusedImageDeletions(paths, catalog, ctx) {
+  for (const rel of paths) {
+    if (!rel || !rel.startsWith("img/")) continue;
+    const stillUsed = catalog.some((x) => x.model === rel || x.studio === rel);
+    if (stillUsed) continue;
+    const check = await fetch(
+      `https://api.github.com/repos/${ctx.owner}/${ctx.repo}/contents/public/${rel}?ref=${ctx.branch}`,
+      { headers: ctx.ghHeaders }
+    );
+    if (check.ok) {
+      ctx.treeEntries.push({
+        path: `public/${rel}`,
+        mode: "100644",
+        type: "blob",
+        sha: null
+      });
+    }
   }
 }
 

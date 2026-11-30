@@ -89,7 +89,7 @@
       <div class="admin-body">
         <!-- Etapa 1: Senha -->
         <form id="authForm" class="admin-form">
-          <p class="admin-intro">Digite sua senha para liberar o envio de novas peças para o catálogo online.</p>
+          <p class="admin-intro">Digite sua senha para adicionar, editar ou excluir peças do catálogo online.</p>
           <div class="field">
             <label for="adminPass">Senha de acesso</label>
             <input type="password" id="adminPass" required autocomplete="current-password" placeholder="Digite a senha">
@@ -98,87 +98,108 @@
           <button class="btn btn-submit" type="submit" id="authSubmitBtn">Entrar</button>
         </form>
 
-        <!-- Etapa 2: Formulário de Upload -->
-        <form id="uploadForm" class="admin-form" hidden>
-          <div class="form-row">
-            <div class="field field-sm">
-              <label for="upRef">Código REF.</label>
-              <input type="text" id="upRef" required placeholder="REF. 78">
+        <!-- Etapa 2: Painel Logado -->
+        <div id="adminPanel" hidden>
+          <div class="admin-tabs">
+            <button type="button" class="admin-tab active" data-atab="new">Nova peça</button>
+            <button type="button" class="admin-tab" data-atab="manage">Editar / Excluir</button>
+          </div>
+
+          <!-- Aba: Lista para Editar / Excluir -->
+          <div id="manageListBox" class="manage-box" hidden>
+            <input type="search" id="manageSearch" class="manage-search" placeholder="Filtrar por REF. ou nome...">
+            <div id="manageList" class="manage-list"></div>
+            <div class="form-error" id="manageError"></div>
+            <div class="form-success" id="manageSuccess"></div>
+          </div>
+
+          <!-- Aba: Formulário de Criar / Editar Peça -->
+          <form id="uploadForm" class="admin-form">
+            <div class="edit-banner" id="editBanner" hidden>
+              <span id="editBannerText"></span>
+              <button type="button" class="edit-cancel-btn" id="cancelEditBtn">Cancelar edição</button>
             </div>
-            <div class="field field-grow">
-              <label for="upCat">Categoria</label>
-              <select id="upCat" required>
-                <option value="Anéis">Anéis</option>
-                <option value="Colares &amp; Chokers">Colares &amp; Chokers</option>
-                <option value="Pulseiras &amp; Braceletes">Pulseiras &amp; Braceletes</option>
-                <option value="Conjuntos &amp; Kits">Conjuntos &amp; Kits</option>
-                <option value="Brincos &amp; Trios" selected>Brincos &amp; Trios</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="field">
-            <label for="upName">Nome / Descrição da peça</label>
-            <input type="text" id="upName" required placeholder="Ex: Brinco Gota Texturizada">
-          </div>
-
-          <div class="field">
-            <label for="upMat">Acabamento / Material</label>
-            <input type="text" id="upMat" required value="Folheado a Ouro 18k e Prata" placeholder="Ex: Folheado a Ouro 18k">
-            <div class="mat-chips">
-              <button type="button" class="mat-chip" data-mat="Folheado a Ouro 18k e Prata">Ouro 18k e Prata</button>
-              <button type="button" class="mat-chip" data-mat="Folheado a Ouro 18k">Ouro 18k</button>
-              <button type="button" class="mat-chip" data-mat="Aço Inoxidável • Ouro 18k">Aço Inox</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Quantidade de fotos</label>
-            <div class="photo-mode-switch">
-              <button type="button" class="pm-btn active" data-pm="both">2 fotos (Modelo + Peça)</button>
-              <button type="button" class="pm-btn" data-pm="single">Apenas 1 foto</button>
-            </div>
-          </div>
-
-          <div id="bothPhotosBox" class="upload-grid">
-            <label class="drop-box" for="upModelFile">
-              <span class="drop-title">Foto na modelo</span>
-              <span class="drop-sub" id="upModelLabel">Toque para selecionar</span>
-              <img class="drop-preview" id="upModelPreview" alt="" hidden>
-              <input type="file" id="upModelFile" accept="image/*" hidden>
-            </label>
-            <label class="drop-box" for="upStudioFile">
-              <span class="drop-title">Foto só a peça</span>
-              <span class="drop-sub" id="upStudioLabel">Toque para selecionar</span>
-              <img class="drop-preview" id="upStudioPreview" alt="" hidden>
-              <input type="file" id="upStudioFile" accept="image/*" hidden>
-            </label>
-          </div>
-
-          <div id="singlePhotoBox" hidden>
-            <div class="field">
-              <label>Esta foto é:</label>
-              <div class="single-type-row">
-                <label class="radio-pill"><input type="radio" name="singleType" value="model" checked> Na modelo</label>
-                <label class="radio-pill"><input type="radio" name="singleType" value="studio"> Só a peça (produto)</label>
+            <div class="form-row">
+              <div class="field field-sm">
+                <label for="upRef">Código REF.</label>
+                <input type="text" id="upRef" required placeholder="REF. 78">
+              </div>
+              <div class="field field-grow">
+                <label for="upCat">Categoria</label>
+                <select id="upCat" required>
+                  <option value="Anéis">Anéis</option>
+                  <option value="Colares &amp; Chokers">Colares &amp; Chokers</option>
+                  <option value="Pulseiras &amp; Braceletes">Pulseiras &amp; Braceletes</option>
+                  <option value="Conjuntos &amp; Kits">Conjuntos &amp; Kits</option>
+                  <option value="Brincos &amp; Trios" selected>Brincos &amp; Trios</option>
+                </select>
               </div>
             </div>
-            <label class="drop-box drop-box-single" for="upSingleFile">
-              <span class="drop-title">Selecionar foto da peça</span>
-              <span class="drop-sub" id="upSingleLabel">Toque para escolher a imagem</span>
-              <img class="drop-preview" id="upSinglePreview" alt="" hidden>
-              <input type="file" id="upSingleFile" accept="image/*" hidden>
-            </label>
-          </div>
 
-          <div class="form-error" id="uploadError"></div>
-          <div class="form-success" id="uploadSuccess"></div>
+            <div class="field">
+              <label for="upName">Nome / Descrição da peça</label>
+              <input type="text" id="upName" required placeholder="Ex: Brinco Gota Texturizada">
+            </div>
 
-          <div class="admin-actions">
-            <button type="button" class="btn-alt" id="logoutBtn">Trocar senha</button>
-            <button type="submit" class="btn btn-submit" id="uploadSubmitBtn">Publicar peça no catálogo</button>
-          </div>
-        </form>
+            <div class="field">
+              <label for="upMat">Acabamento / Material</label>
+              <input type="text" id="upMat" required value="Folheado a Ouro 18k e Prata" placeholder="Ex: Folheado a Ouro 18k">
+              <div class="mat-chips">
+                <button type="button" class="mat-chip" data-mat="Folheado a Ouro 18k e Prata">Ouro 18k e Prata</button>
+                <button type="button" class="mat-chip" data-mat="Folheado a Ouro 18k">Ouro 18k</button>
+                <button type="button" class="mat-chip" data-mat="Aço Inoxidável • Ouro 18k">Aço Inox</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Quantidade de fotos</label>
+              <div class="photo-mode-switch">
+                <button type="button" class="pm-btn active" data-pm="both">2 fotos (Modelo + Peça)</button>
+                <button type="button" class="pm-btn" data-pm="single">Apenas 1 foto</button>
+              </div>
+            </div>
+
+            <div id="bothPhotosBox" class="upload-grid">
+              <label class="drop-box" for="upModelFile">
+                <span class="drop-title">Foto na modelo</span>
+                <span class="drop-sub" id="upModelLabel">Toque para selecionar</span>
+                <img class="drop-preview" id="upModelPreview" alt="" hidden>
+                <input type="file" id="upModelFile" accept="image/*" hidden>
+              </label>
+              <label class="drop-box" for="upStudioFile">
+                <span class="drop-title">Foto só a peça</span>
+                <span class="drop-sub" id="upStudioLabel">Toque para selecionar</span>
+                <img class="drop-preview" id="upStudioPreview" alt="" hidden>
+                <input type="file" id="upStudioFile" accept="image/*" hidden>
+              </label>
+            </div>
+
+            <div id="singlePhotoBox" hidden>
+              <div class="field">
+                <label>Esta foto é:</label>
+                <div class="single-type-row">
+                  <label class="radio-pill"><input type="radio" name="singleType" value="model" checked> Na modelo</label>
+                  <label class="radio-pill"><input type="radio" name="singleType" value="studio"> Só a peça (produto)</label>
+                </div>
+              </div>
+              <label class="drop-box drop-box-single" for="upSingleFile">
+                <span class="drop-title">Selecionar foto da peça</span>
+                <span class="drop-sub" id="upSingleLabel">Toque para escolher a imagem</span>
+                <img class="drop-preview" id="upSinglePreview" alt="" hidden>
+                <input type="file" id="upSingleFile" accept="image/*" hidden>
+              </label>
+            </div>
+
+            <div class="form-error" id="uploadError"></div>
+            <div class="form-success" id="uploadSuccess"></div>
+
+            <div class="admin-actions">
+              <button type="button" class="btn-alt" id="logoutBtn">Trocar senha</button>
+              <button type="submit" class="btn btn-submit" id="uploadSubmitBtn">Publicar peça no catálogo</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
